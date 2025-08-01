@@ -1,0 +1,217 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mon panier{% endblock %}
+
+{% block stylesheets %}
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Montserrat&family=Playfair+Display&display=swap');
+
+  body {
+    background-color: #F9F6EE;
+    font-family: 'Montserrat', sans-serif;
+    color: #3B3B3B;
+    line-height: 1.6;
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    color: #3B5D3B;
+    margin-bottom: 2rem;
+    font-weight: 700;
+  }
+
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 2rem 1rem;
+  }
+
+  .card {
+    background-color: #FFF9F4;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgb(226 114 91 / 0.15);
+    border: none;
+    padding: 2rem;
+    margin-bottom: 2rem;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 1rem;
+    background: #fffaf5;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  thead tr {
+    background-color: #E2725B;
+    color: white;
+  }
+
+  thead th {
+    padding: 1rem 1.5rem;
+    font-weight: 600;
+    text-align: left;
+  }
+
+  tbody tr {
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 2px 5px rgb(226 114 91 / 0.1);
+  }
+
+  tbody td {
+    padding: 1rem 1.5rem;
+    vertical-align: middle;
+    color: #4A4A4A;
+  }
+
+  tbody tr:hover {
+    background-color: #FFF3EB;
+  }
+
+  tfoot {
+    background-color: #FFF9F4;
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: #3B5D3B;
+  }
+
+  tfoot th {
+    padding: 1rem 1.5rem;
+  }
+
+  .btn {
+    border-radius: 30px;
+    padding: 0.5rem 1.5rem;
+    font-weight: 600;
+    transition: background-color 0.3s ease;
+    border: none;
+    cursor: pointer;
+    font-size: 1rem;
+    letter-spacing: 0.05em;
+  }
+
+  .btn-primary {
+    background-color: #E2725B;
+    color: white;
+  }
+  .btn-primary:hover {
+    background-color: #c05948;
+  }
+
+  .btn-outline-primary {
+    background-color: transparent;
+    border: 2px solid #E2725B;
+    color: #E2725B;
+  }
+  .btn-outline-primary:hover {
+    background-color: #E2725B;
+    color: white;
+  }
+
+  input[type=number] {
+    border: 1px solid #E3D7CF;
+    border-radius: 8px;
+    padding: 0.5rem 1rem;
+    width: 70px;
+    font-size: 1rem;
+    color: #3B3B3B;
+  }
+  input[type=number]:focus {
+    outline: none;
+    border-color: #E2725B;
+    box-shadow: 0 0 5px rgb(226 114 91 / 0.5);
+  }
+
+  .alert {
+    border-radius: 10px;
+    padding: 1rem 1.5rem;
+    font-weight: 600;
+  }
+
+  .alert-info {
+    background-color: #FFF9F4;
+    border: 1px solid #E2725B;
+    color: #E2725B;
+  }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="container">
+    <h1>Mon panier</h1>
+
+    {# Messages flash #}
+    {% for label, messages in app.flashes %}
+        {% for message in messages %}
+            <div class="alert alert-{{ label == 'error' ? 'danger' : label }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endfor %}
+
+    {% if cart.items is not empty %}
+        <div class="card">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Produit</th>
+                        <th>Prix unitaire</th>
+                        <th>Quantité</th>
+                        <th>Total</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in cart.items %}
+                        <tr>
+                            <td>
+                                <a href="{{ path('app_produit_show', {'id': item.produit.id}) }}" style="color:#3B5D3B; font-weight:600; text-decoration:none;">
+                                    {{ item.produit.nom }}
+                                </a>
+                            </td>
+                            <td>{{ item.produit.prix|number_format(2, ',', ' ') }} €</td>
+                            <td>
+                                <form method="post" action="{{ path('debug_modifier_quantite', {'id': item.produit.id}) }}" class="d-flex align-items-center">
+                                    <input type="number" name="quantite" value="{{ item.quantite }}" min="1" max="{{ item.produit.stock }}">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('update_cart_quantity' ~ item.produit.id) }}">
+                                    <button type="submit" class="btn btn-outline-primary ms-2">Modifier</button>
+                                </form>
+                            </td>
+                            <td>{{ (item.produit.prix * item.quantite)|number_format(2, ',', ' ') }} €</td>
+                            <td>
+                                <form method="post" action="{{ path('debug_supprimer', {'id': item.produit.id}) }}">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('remove_from_cart' ~ item.produit.id) }}">
+                                    <button type="submit" class="btn btn-primary">Supprimer</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <th colspan="3">Total</th>
+                        <th colspan="2">{{ cart.total|number_format(2, ',', ' ') }} €</th>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+
+        <div class="d-flex justify-content-between mt-4">
+            <a href="{{ path('app_produit_index') }}" class="btn btn-outline-primary">
+                <i class="bi bi-arrow-left"></i> Continuer mes achats
+            </a>
+            <a href="{{ path('app_order_checkout') }}" class="btn btn-primary">
+                <i class="bi bi-credit-card"></i> Passer commande
+            </a>
+        </div>
+    {% else %}
+        <div class="alert alert-info">
+            Votre panier est vide. <a href="{{ path('app_produit_index') }}" style="font-weight:700;">Découvrez nos produits</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,135 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouveau Produit - Gestion Produits{% endblock %}
+
+{% block stylesheets %}
+<style>
+    body {
+        background-color: #F8F5F0;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        color: #2C3E50;
+    }
+    .card {
+        background-color: #ffffff;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(44, 62, 80, 0.1);
+        border: none;
+    }
+    .card-header {
+        background-color: #2C3E50;
+        color: white;
+        border-top-left-radius: 12px;
+        border-top-right-radius: 12px;
+        padding: 1rem 1.5rem;
+        font-weight: 600;
+    }
+    .btn-primary {
+        background-color: #E97F50;
+        border: none;
+        color: white;
+        font-weight: 600;
+        padding: 10px 20px;
+        transition: background-color 0.3s ease;
+    }
+    .btn-primary:hover {
+        background-color: #d36f40;
+    }
+    .btn-secondary {
+        background-color: transparent;
+        border: 2px solid #E97F50;
+        color: #E97F50;
+        font-weight: 600;
+        padding: 10px 20px;
+        transition: all 0.3s ease;
+    }
+    .btn-secondary:hover {
+        background-color: #E97F50;
+        color: white;
+        text-decoration: none;
+    }
+    label.form-label {
+        font-weight: 600;
+        color: #2C3E50;
+    }
+    .form-control {
+        border-radius: 8px;
+        border: 1px solid #ccc;
+        padding: 10px;
+        transition: border-color 0.3s ease;
+    }
+    .form-control:focus {
+        border-color: #E97F50;
+        box-shadow: 0 0 6px rgba(233, 127, 80, 0.4);
+        outline: none;
+    }
+    .form-text {
+        font-size: 0.85rem;
+        color: #6c757d;
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="row justify-content-center my-4">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h1 class="h4 mb-0">
+                    <i class="bi bi-plus-circle"></i> Nouveau Produit
+                </h1>
+            </div>
+            <div class="card-body">
+                {{ form_start(form, {'attr': {'enctype': 'multipart/form-data'}}) }}
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            {{ form_label(form.nom, null, {'label_attr': {'class': 'form-label'}}) }}
+                            {{ form_widget(form.nom, {'attr': {'class': 'form-control'}}) }}
+                            {{ form_errors(form.nom) }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            {{ form_label(form.categorie, null, {'label_attr': {'class': 'form-label'}}) }}
+                            {{ form_widget(form.categorie, {'attr': {'class': 'form-control'}}) }}
+                            {{ form_errors(form.categorie) }}
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            {{ form_label(form.prix, null, {'label_attr': {'class': 'form-label'}}) }}
+                            {{ form_widget(form.prix, {'attr': {'class': 'form-control'}}) }}
+                            {{ form_errors(form.prix) }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            {{ form_label(form.stock, null, {'label_attr': {'class': 'form-label'}}) }}
+                            {{ form_widget(form.stock, {'attr': {'class': 'form-control'}}) }}
+                            {{ form_errors(form.stock) }}
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        {{ form_label(form.description, null, {'label_attr': {'class': 'form-label'}}) }}
+                        {{ form_widget(form.description, {'attr': {'class': 'form-control'}}) }}
+                        {{ form_errors(form.description) }}
+                    </div>
+                    
+                    <div class="mb-3">
+                        {{ form_label(form.image, null, {'label_attr': {'class': 'form-label'}}) }}
+                        {{ form_widget(form.image, {'attr': {'class': 'form-control'}}) }}
+                        {{ form_errors(form.image) }}
+                        <div class="form-text">Formats acceptés : JPG, PNG, GIF. Taille max : 1MB</div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between mt-4">
+                        <a href="{{ path('app_produit_index') }}" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Retour
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> Créer
+                        </button>
+                    </div>
+                {{ form_end(form) }}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

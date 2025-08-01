@@ -1,0 +1,150 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Détails de la commande #{{ order.id }}{% endblock %}
+
+{% block stylesheets %}
+<style>
+  body {
+    background-color: #F9F6EE;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+  h1, h2.h5 {
+    color: #228B22;
+  }
+  .card {
+    background-color: #F5F5DC;
+    border-radius: 10px;
+    box-shadow: 0 3px 8px rgba(34, 139, 34, 0.15);
+    border: none;
+    margin-bottom: 1.5rem;
+  }
+  .card-header {
+    background-color: #228B22;
+    color: white;
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
+    padding: 1rem 1.5rem;
+  }
+  dt {
+    font-weight: 600;
+    color: #555;
+  }
+  dd {
+    margin-bottom: 0.5rem;
+  }
+  .badge.bg-success {
+    background-color: #228B22 !important;
+  }
+  .badge.bg-info {
+    background-color: #E2725B !important;
+  }
+  .badge.bg-warning {
+    background-color: #F5A07E !important;
+    color: #5a3e2b !important;
+  }
+  table {
+    background: white;
+    border-radius: 6px;
+    overflow: hidden;
+    width: 100%;
+  }
+  table thead {
+    background-color: #E2725B;
+    color: white;
+  }
+  table thead th {
+    padding: 10px;
+  }
+  table tbody td, table tfoot th {
+    padding: 10px;
+    border-bottom: 1px solid #ddd;
+  }
+  table tfoot {
+    background-color: #F5F5DC;
+  }
+  a.btn-outline-primary {
+    color: #228B22;
+    border-color: #228B22;
+    border-radius: 6px;
+    padding: 0.5rem 1rem;
+    text-decoration: none;
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+  a.btn-outline-primary:hover {
+    background-color: #228B22;
+    color: white;
+    text-decoration: none;
+  }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="container py-5">
+    <h1 class="mb-4">Détails de la commande {{ order.id }}</h1>
+
+    <div class="card">
+        <div class="card-header">
+            <h2 class="h5 mb-0">Informations</h2>
+        </div>
+        <div class="card-body">
+            <dl class="row">
+                <dt class="col-sm-3">Date</dt>
+                <dd class="col-sm-9">{{ order.createdAt|date('d/m/Y H:i') }}</dd>
+
+                <dt class="col-sm-3">Statut</dt>
+                <dd class="col-sm-9">
+                    <span class="badge bg-{{ 
+                        order.status == 'paid' ? 'success' : 
+                        (order.status == 'shipped' ? 'info' : 'warning') 
+                    }}">
+                        {{ order.status|trans }}
+                    </span>
+                </dd>
+
+                <dt class="col-sm-3">Total</dt>
+                <dd class="col-sm-9">{{ order.total|number_format(2, ',', ' ') }} FCFA</dd>
+            </dl>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h2 class="h5 mb-0">Articles</h2>
+        </div>
+        <div class="card-body">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Produit</th>
+                        <th>Prix unitaire</th>
+                        <th>Quantité</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in order.items %}
+                        <tr>
+                            <td>{{ item.produit.nom }}</td>
+                            <td>{{ item.unitPrix|number_format(2, ',', ' ') }} FCFA</td>
+                            <td>{{ item.quantite }}</td>
+                            <td>{{ (item.unitPrix * item.quantite)|number_format(2, ',', ' ') }} FCFA</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <th colspan="3">Total</th>
+                        <th>{{ order.total|number_format(2, ',', ' ') }} FCFA</th>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <a href="{{ path('app_order_history') }}" class="btn btn-outline-primary">
+            <i class="bi bi-arrow-left"></i> Retour à l'historique
+        </a>
+    </div>
+</div>
+{% endblock %}

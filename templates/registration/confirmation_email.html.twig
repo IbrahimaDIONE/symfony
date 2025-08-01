@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Confirmation d'email</title>
+    <style>
+        body {
+            background-color: #F8F5F0; /* beige clair */
+            font-family: 'Segoe UI', sans-serif;
+            color: #333;
+            padding: 40px;
+        }
+        .container {
+            background-color: #F5F5DC; /* beige */
+            max-width: 600px;
+            margin: auto;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #E97F50; /* orange doux */
+            text-align: center;
+        }
+        p {
+            font-size: 16px;
+            line-height: 1.6;
+        }
+        a.btn {
+            display: inline-block;
+            background-color: #E97F50;
+            color: white;
+            padding: 12px 20px;
+            text-decoration: none;
+            font-weight: bold;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        a.btn:hover {
+            background-color: #d46a3e;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            font-size: 14px;
+            color: #999;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Bienvenue !</h1>
+
+        <p>
+            Merci pour votre inscription. Pour finaliser la création de votre compte, veuillez confirmer votre adresse e-mail en cliquant sur le bouton ci-dessous :
+        </p>
+
+        <p style="text-align: center;">
+            <a href="{{ signedUrl|raw }}" class="btn">Confirmer mon adresse e-mail</a>
+        </p>
+
+        <p>
+            Ce lien expirera dans 
+            <strong>{{ expiresAtMessageKey|trans(expiresAtMessageData, 'VerifyEmailBundle') }}</strong>.
+        </p>
+
+        <p>
+            Merci et à bientôt !<br>
+            L’équipe <strong>PanierLocal</strong>
+        </p>
+    </div>
+
+    <div class="footer">
+        &copy; {{ "now"|date("Y") }} PanierLocal. Tous droits réservés.
+    </div>
+</body>
+</html>

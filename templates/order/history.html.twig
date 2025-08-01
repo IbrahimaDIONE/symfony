@@ -1,0 +1,159 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Historique des commandes{% endblock %}
+
+{% block stylesheets %}
+<style>
+  body {
+    background-color: #F8F5F0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+  h1 {
+    color: #2C3E50;
+  }
+  .table-responsive {
+    background-color: white;
+    border-radius: 10px;
+    padding: 1rem;
+    box-shadow: 0 3px 8px rgba(44, 62, 80, 0.15);
+  }
+  table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 0.5rem;
+  }
+  thead tr {
+    background-color: #E97F50;
+    color: white;
+  }
+  thead th {
+    padding: 0.75rem 1rem;
+    text-align: left;
+  }
+  tbody tr {
+    background-color: #fff;
+    border-radius: 6px;
+  }
+  tbody td {
+    padding: 0.75rem 1rem;
+    vertical-align: middle;
+  }
+  tbody tr td:first-child {
+    font-weight: 600;
+    color: #2C3E50;
+  }
+  .badge.bg-success {
+    background-color: #2C3E50 !important;
+  }
+  .badge.bg-info {
+    background-color: #E97F50 !important;
+  }
+  .badge.bg-warning {
+    background-color: #F6CBA3 !important;
+    color: #5a3e2b !important;
+  }
+  a.btn-primary {
+    background-color: #2C3E50;
+    border: none;
+    color: white;
+    padding: 0.3rem 0.6rem;
+    border-radius: 6px;
+    transition: background-color 0.3s ease;
+    font-size: 0.9rem;
+  }
+  a.btn-primary:hover {
+    background-color: #1a252f;
+    color: white;
+    text-decoration: none;
+  }
+  .btn-danger {
+    background-color: #e74c3c;
+    border: none;
+    color: white;
+    padding: 0.3rem 0.6rem;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+  }
+  .btn-danger:hover {
+    background-color: #c0392b;
+    color: white;
+    text-decoration: none;
+  }
+  .alert-info {
+    background-color: #fff;
+    color: #333;
+    border-radius: 8px;
+    padding: 1rem;
+    border: 1px solid #E97F50;
+  }
+  .alert-link {
+    color: #E97F50;
+    font-weight: 600;
+  }
+  .alert-link:hover {
+    text-decoration: underline;
+    color: #c76436;
+  }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="container py-5">
+    <h1 class="mb-4">Historique de mes commandes</h1>
+
+    {% if orders|length > 0 %}
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>N° Commande</th>
+                        <th>Date</th>
+                        <th>Statut</th>
+                        <th>Total</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                        <tr>
+                            <td>{{ order.id }}</td>
+                            <td>{{ order.createdAt|date('d/m/Y H:i') }}</td>
+                            <td>
+                                <span class="badge bg-{{ 
+                                    order.status == 'paid' ? 'success' : 
+                                    (order.status == 'shipped' ? 'info' : 'warning') 
+                                }}">
+                                    {{ order.status|trans }}
+                                </span>
+                            </td>
+                            <td>{{ order.total|number_format(2, ',', ' ') }} FCFA</td>
+                            <td>
+                                <a href="{{ path('app_order_show', {'id': order.id}) }}" 
+                                   class="btn btn-sm btn-primary">
+                                    <i class="bi bi-eye"></i> Détails
+                                </a>
+
+                                <form action="{{ path('app_order_delete', {'id': order.id}) }}" method="post" style="display:inline-block;" onsubmit="return confirm('Voulez-vous vraiment supprimer cette commande ?');">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ order.id) }}">
+                                    <button type="submit" class="btn btn-sm btn-danger">
+                                        <i class="bi bi-trash"></i> Supprimer
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="alert alert-info">
+            Vous n'avez pas encore passé de commande.
+            <a href="{{ path('app_produit_index') }}" class="alert-link">
+                Parcourir nos produits
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

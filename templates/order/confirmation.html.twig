@@ -1,0 +1,132 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Confirmation de commande{% endblock %}
+
+{% block stylesheets %}
+<style>
+  body {
+    background-color: #F8F5F0;
+    font-family: 'Segoe UI', sans-serif;
+  }
+
+  .card {
+    background-color: #FFFFFF;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    border: none;
+  }
+
+  .card-header {
+    background-color: #E97F50;
+    color: white;
+    border-top-left-radius: 12px;
+    border-top-right-radius: 12px;
+    padding: 1rem 1.5rem;
+  }
+
+  .alert-success {
+    background-color: #f3d7cb;
+    color: #6b3d2a;
+    border: 1px solid #e8b49e;
+    border-radius: 8px;
+    padding: 1rem 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  table {
+    background-color: white;
+    border-radius: 8px;
+    overflow: hidden;
+    width: 100%;
+  }
+
+  table thead {
+    background-color: #E97F50;
+    color: white;
+  }
+
+  table thead th {
+    padding: 12px;
+    text-align: left;
+  }
+
+  table tbody td, table tfoot th {
+    padding: 12px;
+    border-bottom: 1px solid #eee;
+  }
+
+  table tfoot {
+    background-color: #f5f5f5;
+    font-weight: 600;
+  }
+
+  a.btn-primary {
+    background-color: #E97F50;
+    border: none;
+    color: white;
+    padding: 0.6rem 1.2rem;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: background-color 0.3s ease;
+    text-decoration: none;
+    display: inline-block;
+    margin-top: 1.5rem;
+  }
+
+  a.btn-primary:hover {
+    background-color: #d46a3e;
+    text-decoration: none;
+    color: white;
+  }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="container py-5">
+  <div class="card">
+    <div class="card-header">
+      <h2 class="mb-0"><i class="bi bi-bag-check"></i> Commande confirmée</h2>
+    </div>
+    <div class="card-body">
+      <div class="alert alert-success">
+        <h4 class="alert-heading">Merci pour votre commande !</h4>
+        <p>Votre commande #{{ order.id }} a bien été enregistrée.</p>
+        <hr>
+        <p class="mb-0">Vous recevrez un email de confirmation sous peu.</p>
+      </div>
+
+      <h3 class="mt-4">Récapitulatif</h3>
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Produit</th>
+            <th>Quantité</th>
+            <th>Prix unitaire</th>
+            <th>Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in order.items %}
+          <tr>
+            <td>{{ item.produit.nom }}</td>
+            <td>{{ item.quantite }}</td>
+            <td>{{ item.produit.prix|format_currency('EUR') }}</td>
+            <td>{{ (item.produit.prix * item.quantite)|format_currency('EUR') }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr>
+            <th colspan="3">Total</th>
+            <th>{{ order.total|format_currency('EUR') }}</th>
+          </tr>
+        </tfoot>
+      </table>
+
+      <a href="{{ path('app_produit_index') }}" class="btn btn-primary">
+        <i class="bi bi-arrow-left"></i> Retour à la boutique
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

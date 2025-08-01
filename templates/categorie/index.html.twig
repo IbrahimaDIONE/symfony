@@ -1,0 +1,142 @@
+{% extends 'base.html.twig' %}
+
+{% block stylesheets %}
+<style>
+  body {
+    background-color: #F9F6EE;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+  h1 {
+    color: #228B22;
+  }
+  .card {
+    background-color: #F5F5DC;
+    border-radius: 10px;
+    box-shadow: 0 3px 8px rgba(34, 139, 34, 0.15);
+    border: none;
+  }
+  .card-title {
+    color: #228B22;
+    font-weight: 600;
+  }
+  .card-text {
+    color: #5a5a5a;
+  }
+  .badge.bg-primary, 
+  .btn-outline-primary {
+    background-color: #228B22 !important;
+    color: white !important;
+  }
+  .btn-outline-primary {
+    border-color: #228B22 !important;
+    border-radius: 6px;
+    padding: 0.25rem 0.6rem;
+    font-size: 0.9rem;
+  }
+  .btn-outline-primary:hover {
+    background-color: #1a6b1a !important;
+    color: white !important;
+  }
+  .btn-outline-warning {
+    color: #E2725B !important;
+    border-color: #E2725B !important;
+    border-radius: 6px;
+    padding: 0.25rem 0.6rem;
+    font-size: 0.9rem;
+  }
+  .btn-outline-warning:hover {
+    background-color: #bf5c49 !important;
+    color: white !important;
+  }
+  .btn-outline-danger {
+    color: #E2725B !important;
+    border-color: #E2725B !important;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    padding: 0.25rem 0.6rem;
+  }
+  .btn-outline-danger:hover {
+    background-color: #bf5c49 !important;
+    color: white !important;
+  }
+  .card-footer {
+    background-color: #fff7f2;
+    border-top: 1px solid #E2725B;
+  }
+  .alert-info {
+    background-color: #F5F5DC;
+    color: #333;
+    border-radius: 8px;
+    padding: 1rem;
+    border: 1px solid #E2725B;
+  }
+  .alert-link {
+    color: #E2725B;
+    font-weight: 600;
+  }
+  .alert-link:hover {
+    text-decoration: underline;
+    color: #bf5c49;
+  }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>
+        <i class="bi bi-tags"></i> Catégories
+    </h1>
+    {% if is_granted('ROLE_ADMIN') %}
+        <a href="{{ path('app_categorie_new') }}" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Nouvelle Catégorie
+        </a>
+    {% endif %}
+</div>
+
+{% if categories is empty %}
+    <div class="alert alert-info">
+        <i class="bi bi-info-circle"></i> Aucune catégorie disponible.
+        {% if is_granted('ROLE_ADMIN') %}
+            <a href="{{ path('app_categorie_new') }}" class="alert-link">Créer la première catégorie</a>
+        {% endif %}
+    </div>
+{% else %}
+    <div class="row">
+        {% for categorie in categories %}
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title">{{ categorie.nom }}</h5>
+                        {% if categorie.description %}
+                            <p class="card-text text-muted flex-grow-1">{{ categorie.description }}</p>
+                        {% endif %}
+                        <div class="d-flex justify-content-between align-items-center mt-auto">
+                            <span class="badge bg-primary">{{ categorie.produits|length }} produit{{ categorie.produits|length > 1 ? 's' }}</span>
+                            <div class="btn-group" role="group">
+                                <a href="{{ path('app_categorie_show', {'id': categorie.id}) }}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-eye"></i> Voir
+                                </a>
+                                {% if is_granted('ROLE_ADMIN') %}
+                                    <a href="{{ path('app_categorie_edit', {'id': categorie.id}) }}" class="btn btn-sm btn-outline-warning">
+                                        <i class="bi bi-pencil"></i> Modifier
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% if is_granted('ROLE_ADMIN') %}
+                        <div class="card-footer">
+                            <form method="post" action="{{ path('app_categorie_delete', {'id': categorie.id}) }}" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cette catégorie ?');">
+                                <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ categorie.id) }}">
+                                <button type="submit" class="btn btn-sm btn-outline-danger w-100">
+                                    <i class="bi bi-trash"></i> Supprimer
+                                </button>
+                            </form>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,232 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mon panier{% endblock %}
+
+{% block stylesheets %}
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Montserrat&family=Playfair+Display&display=swap');
+
+  body {
+    background-color: #F9F6EE;
+    font-family: 'Montserrat', sans-serif;
+    color: #3B3B3B;
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    color: #3B5D3B;
+    font-weight: 700;
+    margin-bottom: 2rem;
+  }
+
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 2rem 1rem;
+  }
+
+  .table-responsive {
+    background: #FFF9F4;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgb(226 114 91 / 0.15);
+    padding: 1rem;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 1rem;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  thead tr {
+    background-color: #E2725B;
+    color: white;
+  }
+
+  thead th {
+    padding: 1rem 1.5rem;
+    font-weight: 600;
+    text-align: left;
+  }
+
+  tbody tr {
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgb(226 114 91 / 0.1);
+  }
+
+  tbody td {
+    padding: 1rem 1.5rem;
+    vertical-align: middle;
+  }
+
+  tbody tr:hover {
+    background-color: #FFF3EB;
+  }
+
+  tfoot {
+    background-color: #FFF9F4;
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: #3B5D3B;
+  }
+
+  tfoot th {
+    padding: 1rem 1.5rem;
+  }
+
+  a {
+    color: #3B5D3B;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  a:hover {
+    text-decoration: underline;
+  }
+
+  input[type=number] {
+    width: 80px;
+    border: 1px solid #E3D7CF;
+    border-radius: 8px;
+    padding: 0.4rem 0.8rem;
+    font-size: 1rem;
+    color: #3B3B3B;
+  }
+  input[type=number]:focus {
+    outline: none;
+    border-color: #E2725B;
+    box-shadow: 0 0 6px rgb(226 114 91 / 0.4);
+  }
+
+  button.btn-sm {
+    border-radius: 30px;
+    padding: 0.3rem 0.75rem;
+    font-weight: 700;
+    font-size: 1rem;
+    transition: background-color 0.3s ease;
+  }
+
+  .btn-outline-primary {
+    border: 2px solid #E2725B;
+    background-color: transparent;
+    color: #E2725B;
+  }
+  .btn-outline-primary:hover {
+    background-color: #E2725B;
+    color: white;
+  }
+
+  .btn-outline-danger {
+    border: 2px solid #E2725B;
+    background-color: transparent;
+    color: #E2725B;
+  }
+  .btn-outline-danger:hover {
+    background-color: #c05948;
+    color: white;
+  }
+
+  .btn-success {
+    background-color: #3B5D3B;
+    border: none;
+    border-radius: 30px;
+    padding: 0.5rem 1.5rem;
+    font-weight: 700;
+    font-size: 1rem;
+    color: white;
+  }
+  .btn-success:hover {
+    background-color: #2a3f2a;
+  }
+
+  .alert-info {
+    background-color: #FFF9F4;
+    border: 1px solid #E2725B;
+    color: #E2725B;
+    border-radius: 10px;
+    padding: 1rem 1.5rem;
+    font-weight: 600;
+  }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="container">
+    <h1>Mon panier</h1>
+
+    {# Messages flash #}
+    {% for label, messages in app.flashes %}
+        {% for message in messages %}
+            <div class="alert alert-{{ label == 'error' ? 'danger' : label }} alert-dismissible fade show" role="alert" style="border-radius: 10px;">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endfor %}
+
+    {% if cart.items|length > 0 %}
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Produit</th>
+                        <th>Prix unitaire</th>
+                        <th>Quantité</th>
+                        <th>Total</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% set total = 0 %}
+                    {% for item in cart.items %}
+                        {% set total = total + (item.produit.prix * item.quantite) %}
+                        <tr>
+                            <td>
+                                <a href="{{ path('app_produit_show', {'id': item.produit.id}) }}">
+                                    {{ item.produit.nom }}
+                                </a>
+                            </td>
+                            <td>{{ item.produit.prix|number_format(2, ',', ' ') }} FCFA</td>
+                            <td>
+                                <form method="post" action="{{ path('debug_modifier_quantite', {'id': item.produit.id}) }}" class="d-flex align-items-center">
+                                    <input type="number" name="quantite" value="{{ item.quantite }}" min="1" max="{{ item.produit.stock }}">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('update_cart_quantity' ~ item.produit.id) }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-primary ms-2">✔</button>
+                                </form>
+                            </td>
+                            <td>{{ (item.produit.prix * item.quantite)|number_format(2, ',', ' ') }} FCFA</td>
+                            <td>
+                                <form method="post" action="{{ path('debug_supprimer', {'id': item.produit.id}) }}" onsubmit="return confirm('Supprimer ce produit ?');">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('remove_from_cart' ~ item.produit.id) }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">🗑</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <th colspan="3">Total</th>
+                        <th colspan="2">{{ total|number_format(2, ',', ' ') }} FCFA</th>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+
+        <div class="d-flex justify-content-between mt-4">
+            <a href="{{ path('app_produit_index') }}" class="btn btn-outline-primary" style="border-radius: 30px; padding: 0.5rem 1.5rem;">
+                <i class="bi bi-arrow-left"></i> Continuer mes achats
+            </a>
+            <a href="{{ path('app_order_checkout') }}" class="btn btn-success" style="border-radius: 30px; padding: 0.5rem 1.5rem;">
+                <i class="bi bi-credit-card"></i> Passer commande
+            </a>
+        </div>
+    {% else %}
+        <div class="alert alert-info">
+            Votre panier est vide. <a href="{{ path('app_produit_index') }}">Découvrez nos produits</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

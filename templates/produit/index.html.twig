@@ -1,0 +1,126 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Produits - Gestion Produits{% endblock %}
+
+{% block stylesheets %}
+<style>
+    .card {
+        background-color: #FFFDF8;
+        border-radius: 12px;
+        box-shadow: 0 3px 10px rgba(226, 114, 91, 0.15);
+        border: none;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+    }
+    .card .card-img-top {
+        border-top-left-radius: 12px;
+        border-top-right-radius: 12px;
+        height: 200px;
+        object-fit: cover;
+    }
+    .input-group input[type="number"],
+    form input[type="number"] {
+        width: 80px;
+        border-radius: 6px;
+        border: 1px solid #ccc;
+        padding: 5px 8px;
+        margin-right: 8px;
+        font-weight: 600;
+    }
+    form button.btn-primary {
+        background-color: #E2725B;
+        border: none;
+        padding: 6px 16px;
+        font-weight: 600;
+        transition: background-color 0.3s ease;
+    }
+    form button.btn-primary:hover {
+        background-color: #bf5c49;
+        color: white;
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="header-bar">
+    <h1><i class="bi bi-box"></i> Produits</h1>
+    {% if is_granted('ROLE_ADMIN') %}
+        <a href="{{ path('app_produit_new') }}" class="btn btn-primary-custom">
+            <i class="bi bi-plus-circle"></i> Nouveau Produit
+        </a>
+    {% endif %}
+</div>
+
+{% if produits is empty %}
+    <div class="alert alert-info">
+        <i class="bi bi-info-circle"></i> Aucun produit disponible.
+        {% if is_granted('ROLE_ADMIN') %}
+            <a href="{{ path('app_produit_new') }}" class="alert-link">Créer le premier produit</a>
+        {% endif %}
+    </div>
+{% else %}
+    <div class="row">
+        {% for produit in produits %}
+            <div class="col-md-6 col-lg-4 mb-4 d-flex">
+                <div class="card">
+                    {% if produit.image %}
+                        <img src="{{ asset('uploads/produits/' ~ produit.image) }}" class="card-img-top" alt="{{ produit.nom }}">
+                    {% else %}
+                        <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                            <i class="bi bi-image text-muted" style="font-size: 3rem;"></i>
+                        </div>
+                    {% endif %}
+                    <div class="card-body flex-grow-1 d-flex flex-column">
+                        <h5 class="card-title">{{ produit.nom }}</h5>
+                        <p class="card-text text-muted mb-1">{{ produit.categorie.nom }}</p>
+                        {% if produit.description %}
+                            <p class="card-text" style="flex-grow: 1;">
+                                {{ produit.description|length > 100 ? produit.description|slice(0, 100) ~ '...' : produit.description }}
+                            </p>
+                        {% endif %}
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                <span class="h5 mb-0" style="color: #E2725B;">
+                                    {{ produit.prix|number_format(2, ',', ' ') }} FCFA
+                                </span><br>
+                                <span class="badge {{ produit.stock <= 5 ? 'badge-danger' : 'badge-success' }}">
+                                    Stock: {{ produit.stock }}
+                                </span>
+                            </div>
+                        </div>
+
+                        <form action="{{ path('debug_ajout', {'id': produit.id}) }}" method="post" class="d-flex align-items-center">
+                            <input type="number" name="quantite" value="1" min="1" aria-label="Quantité">
+                            <input type="hidden" name="_token" value="{{ csrf_token('add_to_cart' ~ produit.id) }}">
+                            <button type="submit" class="btn btn-primary">Ajouter</button>
+                        </form>
+
+                        <div class="btn-group w-100 mt-3" role="group">
+                            <a href="{{ path('app_produit_show', {'id': produit.id}) }}" class="btn btn-sm btn-secondary-custom">
+                                <i class="bi bi-eye"></i> Voir
+                            </a>
+                            {% if is_granted('ROLE_ADMIN') %}
+                                <a href="{{ path('app_produit_edit', {'id': produit.id}) }}" class="btn btn-sm btn-secondary-custom">
+                                    <i class="bi bi-pencil"></i> Modifier
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    {% if is_granted('ROLE_ADMIN') %}
+                        <div class="card-footer">
+                            <form method="post" action="{{ path('app_produit_delete', {'id': produit.id}) }}" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce produit ?');">
+                                <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ produit.id) }}">
+                                <button class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-trash"></i> Supprimer
+                                </button>
+                            </form>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+{% endblock %}

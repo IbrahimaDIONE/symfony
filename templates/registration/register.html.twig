@@ -1,0 +1,116 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Inscription - Gestion Produits{% endblock %}
+
+{% block stylesheets %}
+<style>
+    body {
+        background-color: #F8F5F0; /* beige clair */
+        font-family: 'Segoe UI', sans-serif;
+    }
+    .card {
+        background-color: #F5F5DC; /* beige */
+        border-radius: 12px;
+        border: 1px solid #ddd;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+    .card-header {
+        background-color: #E97F50; /* orange doux */
+        color: white;
+        border-top-left-radius: 12px;
+        border-top-right-radius: 12px;
+    }
+    .btn-primary {
+        background-color: #E97F50;
+        border-color: #E97F50;
+    }
+    .btn-primary:hover {
+        background-color: #d46a3e;
+        border-color: #d46a3e;
+    }
+    .btn-outline-primary {
+        color: #E97F50;
+        border-color: #E97F50;
+    }
+    .btn-outline-primary:hover {
+        background-color: #E97F50;
+        color: white;
+    }
+    .alert-danger {
+        background-color: #E97F50;
+        color: white;
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card mt-4">
+            <div class="card-header text-center">
+                <h1 class="h4 mb-0">
+                    <i class="bi bi-person-plus"></i> Inscription
+                </h1>
+            </div>
+            <div class="card-body">
+                {% for flash_error in app.flashes('verify_email_error') %}
+                    <div class="alert alert-danger d-flex align-items-center" role="alert">
+                        <i class="bi bi-exclamation-triangle me-2"></i> {{ flash_error }}
+                    </div>
+                {% endfor %}
+
+                {{ form_errors(registrationForm) }}
+
+                {{ form_start(registrationForm) }}
+                    <div class="mb-3">
+                        {{ form_label(registrationForm.email, null, {'label_attr': {'class': 'form-label'}}) }}
+                        {{ form_widget(registrationForm.email, {'attr': {'class': 'form-control'}}) }}
+                        {{ form_errors(registrationForm.email) }}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form_label(registrationForm.plainPassword, 'Mot de passe', {'label_attr': {'class': 'form-label'}}) }}
+                        {{ form_widget(registrationForm.plainPassword, {'attr': {'class': 'form-control'}}) }}
+                        {{ form_errors(registrationForm.plainPassword) }}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form_label(registrationForm.roles, 'Rôle', {'label_attr': {'class': 'form-label'}}) }}
+                        <div class="form-check">
+                            {% for choice in registrationForm.roles.vars.choices %}
+                                <div class="form-check">
+                                    <input type="checkbox" 
+                                           id="{{ registrationForm.roles.vars.id }}_{{ loop.index0 }}" 
+                                           name="{{ registrationForm.roles.vars.full_name }}[]" 
+                                           value="{{ choice.value }}"
+                                           class="form-check-input"
+                                           {% if choice.value in registrationForm.roles.vars.value %}checked{% endif %}>
+                                    <label class="form-check-label" for="{{ registrationForm.roles.vars.id }}_{{ loop.index0 }}">
+                                        {{ choice.label }}
+                                    </label>
+                                </div>
+                            {% endfor %}
+                        </div>
+                        {{ form_errors(registrationForm.roles) }}
+                    </div>
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-person-plus"></i> S'inscrire
+                        </button>
+                    </div>
+                {{ form_end(registrationForm) }}
+
+                <hr class="my-4">
+
+                <div class="text-center">
+                    <p class="text-muted mb-0">Déjà un compte ?</p>
+                    <a href="{{ path('app_login') }}" class="btn btn-outline-primary mt-2">
+                        <i class="bi bi-box-arrow-in-right"></i> Se connecter
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
